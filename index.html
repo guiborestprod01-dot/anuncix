@@ -56,6 +56,12 @@ h1{font-weight:800;font-size:clamp(40px,5.6vw,68px);line-height:1.02;letter-spac
 .trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 0;padding:0;list-style:none;font-size:16px;font-weight:600;color:var(--sky)}
 .trust li{display:flex;align-items:center;gap:8px}
 .trust svg{width:18px;height:18px;flex:none}
+.app-aviso{display:none;background:#fff;color:var(--ink);border-radius:16px;padding:16px 18px;margin:0 0 22px;font-size:16px;line-height:1.45}
+.app-aviso b{display:block;font-size:17px;margin:0 0 4px}
+.app-aviso .acoes{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.app-aviso .acoes a,.app-aviso .acoes button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;text-decoration:none}
+.app-aviso .abrir{background:var(--blue);color:#fff}
+.app-aviso .copiar{background:var(--soft);color:var(--ink)}
 .aviso{display:none;background:#fff;color:var(--ink);border-radius:14px;padding:14px 18px;margin:0 0 22px;font-size:16px;font-weight:600}
 
 /* cartão do relatório */
@@ -168,6 +174,7 @@ footer a{font-weight:700;text-decoration:none;color:#fff}
   <div class="wrap grid">
     <div>
       <div class="aviso" id="aviso" role="status"></div>
+      <div class="app-aviso" id="app-aviso" role="note"></div>
       <h1>Seus anúncios estão perdendo vendas?</h1>
       <p class="lead">O Anuncix analisa sua loja do Mercado Livre e mostra o que corrigir em cada anúncio.</p>
       <a class="btn" rel="nofollow" href="https://pgxhfrkiitninpepppvb.supabase.co/functions/v1/anuncix/start">Fazer o raio-x grátis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -266,6 +273,29 @@ if (a && avisos[a]) { const el = document.getElementById("aviso"); el.textConten
 <script>
 // indicação de parceiro: guarda o ?ref= e leva junto para o login do Mercado Livre
 (function(){try{var r=new URLSearchParams(location.search).get("ref");if(r)localStorage.setItem("anuncix-ref",r.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12));var g=localStorage.getItem("anuncix-ref");if(g)document.querySelectorAll('a[href*="/anuncix/start"]').forEach(function(a){a.href=a.href.split("?")[0]+"?ref="+g});}catch(e){}})();
+</script>
+<script>
+// Quem abre pelo Instagram/Facebook/TikTok cai no navegador do app, deslogado do Mercado Livre.
+(function(){try{
+  var ua=navigator.userAgent||"";
+  if(!/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|Bytedance|Line\//i.test(ua))return;
+  var app=/Instagram/i.test(ua)?"Instagram":(/TikTok|musical_ly|Bytedance/i.test(ua)?"TikTok":"Facebook");
+  var android=/Android/i.test(ua);
+  var url=location.href;
+  var el=document.getElementById("app-aviso");if(!el)return;
+  var html='<b>Você está no navegador do '+app+'.</b>';
+  if(android){
+    html+='Abra no Chrome para entrar no Mercado Livre já logado, sem digitar senha.';
+    html+='<div class="acoes"><a class="abrir" href="intent://'+url.replace(/^https?:\/\//,"")+'#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a><button class="copiar" type="button">Copiar link</button></div>';
+  }else{
+    html+='Para entrar no Mercado Livre já logado, toque em <strong>⋯</strong> no canto de cima e escolha <strong>Abrir no navegador</strong>.';
+    html+='<div class="acoes"><button class="copiar" type="button">Copiar link</button></div>';
+  }
+  el.innerHTML=html;el.style.display="block";
+  var b=el.querySelector(".copiar");
+  if(b)b.onclick=function(){var ok=function(){b.textContent="Link copiado. Cole no Safari ou Chrome."};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok,function(){prompt("Copie o link:",url)})}else{prompt("Copie o link:",url)}};
+}catch(e){}})();
 </script>
 </body>
 </html>
